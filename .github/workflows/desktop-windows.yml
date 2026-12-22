@@ -1,0 +1,59 @@
+name: Build GOWA Desktop for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - desktop-windows
+    paths:
+      - "desktop/**"
+      - "src/**"
+      - ".github/workflows/desktop-windows.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: src/go.mod
+          cache-dependency-path: src/go.sum
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Build GOWA backend
+        working-directory: src
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path ../desktop/build/backend | Out-Null
+          $env:GOOS = "windows"
+          $env:GOARCH = "amd64"
+          go build -trimpath -ldflags="-s -w" -o ../desktop/build/backend/whatsapp.exe .
+
+      - name: Install Electron dependencies
+        working-directory: desktop
+        run: npm install
+
+      - name: Package installer and portable app
+        working-directory: desktop
+        run: npm run dist
+
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: GOWA-Desktop-Windows
+          path: desktop/dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
