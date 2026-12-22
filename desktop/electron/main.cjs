@@ -1,4 +1,5 @@
 const { app, BrowserWindow, dialog } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const { spawn } = require("node:child_process");
 const net = require("node:net");
 const path = require("node:path");
@@ -109,9 +110,52 @@ async function createWindow() {
   await mainWindow.loadURL(url);
 }
 
+function configureAutoUpdates() {
+  if (!app.isPackaged) return;
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowDowngrade = false;
+
+  autoUpdater.on("update-available", (info) => {
+    console.info("GOWA Desktop update tersedia:", info.version);
+  });
+
+  autoUpdater.on("update-downloaded", async (info) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    const choice = await dialog.showMessageBox(mainWindow, {
+      type: "info",
+      title: "Pembaruan GOWA Desktop siap",
+      message: `Versi ${info.version} sudah diunduh.`,
+      detail: "Mulai ulang aplikasi untuk memasang pembaruan. Data dan sesi WhatsApp tetap tersimpan.",
+      buttons: ["Mulai ulang sekarang", "Nanti"],
+      defaultId: 0,
+      cancelId: 1,
+      noLink: true,
+    });
+    if (choice.response === 0) {
+      quitting = true;
+      autoUpdater.quitAndInstall(false, true);
+    }
+  });
+
+  autoUpdater.on("error", (error) => {
+    // Update failures should not prevent the existing app from starting.
+    console.error("Pemeriksaan/pemasangan update GOWA gagal:", error);
+  });
+
+  // Check after the dashboard is available so update checks never block startup.
+  setTimeout(() => {
+    autoUpdater.checkForUpdatesAndNotify().catch((error) => {
+      console.error("Gagal memeriksa update GOWA:", error);
+    });
+  }, 10000);
+}
+
 app.whenReady().then(async () => {
   try {
     await createWindow();
+    configureAutoUpdates();
   } catch (error) {
     dialog.showErrorBox("GOWA Desktop gagal dibuka", error.message || String(error));
     app.quit();
