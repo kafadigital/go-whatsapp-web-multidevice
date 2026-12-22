@@ -12,8 +12,7 @@
   },
   "devDependencies": {
     "electron": "^41.0.0",
-    "electron-builder": "^26.0.12",
-    "electron-updater": "^6.6.2"
+    "electron-builder": "^26.0.12"
   },
   "build": {
     "appId": "id.kafadigital.gowa",
@@ -29,11 +28,16 @@
       {
         "from": "build/backend",
         "to": "backend",
-        "filter": ["whatsapp.exe"]
+        "filter": [
+          "whatsapp.exe"
+        ]
       }
     ],
     "win": {
-      "target": ["nsis", "portable"]
+      "target": [
+        "nsis",
+        "portable"
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -53,5 +57,8 @@
         "tagName": "desktop-v${version}"
       }
     ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
   }
 }
