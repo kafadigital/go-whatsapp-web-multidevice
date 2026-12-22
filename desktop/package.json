@@ -1,0 +1,47 @@
+{
+  "name": "gowa-desktop",
+  "version": "1.0.0",
+  "description": "GOWA desktop wrapper for Windows",
+  "main": "electron/main.cjs",
+  "author": "KAFA Digital",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^41.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "id.kafadigital.gowa",
+    "productName": "GOWA Desktop",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/backend",
+        "to": "backend",
+        "filter": ["whatsapp.exe"]
+      }
+    ],
+    "win": {
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "GOWA-Desktop-Portable-${version}.${ext}"
+    }
+  }
+}
