@@ -12,7 +12,8 @@
   },
   "devDependencies": {
     "electron": "^41.0.0",
-    "electron-builder": "^26.0.12"
+    "electron-builder": "^26.0.12",
+    "electron-updater": "^6.6.2"
   },
   "build": {
     "appId": "id.kafadigital.gowa",
@@ -42,6 +43,15 @@
     },
     "portable": {
       "artifactName": "GOWA-Desktop-Portable-${version}.${ext}"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "kafadigital",
+        "repo": "go-whatsapp-web-multidevice",
+        "releaseType": "release",
+        "tagName": "desktop-v${version}"
+      }
+    ]
   }
 }
