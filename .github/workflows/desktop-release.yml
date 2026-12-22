@@ -63,16 +63,16 @@ jobs:
         working-directory: desktop
         run: npm install
 
-      - name: Build and publish Windows releases
+      - name: Build and publish Windows installer
         working-directory: desktop
         env:
           GH_TOKEN: ${{ github.token }}
         run: npm run dist -- --publish always
 
-      - name: Upload Windows packages to workflow
+      - name: Upload Windows installer to workflow
         uses: actions/upload-artifact@v4
         with:
-          name: GOWA-Desktop-Windows-Release
+          name: GOWA-Desktop-Windows-Installer
           path: |
             desktop/dist/*.exe
             desktop/dist/latest.yml
