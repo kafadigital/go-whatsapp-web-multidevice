@@ -8,7 +8,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis portable"
+    "dist": "electron-builder --win nsis"
   },
   "devDependencies": {
     "electron": "^41.0.0",
@@ -28,11 +28,15 @@
       {
         "from": "build/backend",
         "to": "backend",
-        "filter": ["whatsapp.exe"]
+        "filter": [
+          "whatsapp.exe"
+        ]
       }
     ],
     "win": {
-      "target": ["nsis", "portable"]
+      "target": [
+        "nsis"
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -40,8 +44,17 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     },
-    "portable": {
-      "artifactName": "GOWA-Desktop-Portable-${version}.${ext}"
-    }
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "kafadigital",
+        "repo": "go-whatsapp-web-multidevice",
+        "releaseType": "release",
+        "tagName": "desktop-v${version}"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
   }
 }
